@@ -497,8 +497,12 @@ export function openProject(id) {
   const data = CASE_STUDIES[id];
   if (!data) return;
 
+  const imgStyle = id === 'compress'
+    ? 'max-height: 200px; filter: drop-shadow(0 12px 28px rgba(28, 25, 23, 0.16));'
+    : 'max-height: 200px; border-radius: 40px; box-shadow: 0 10px 40px rgba(28,26,23,0.1);';
+
   const imgHTML = data.image 
-    ? `<div style="text-align:center; margin-bottom: 4rem;"><img src="${data.image}" alt="${data.title} Logo" style="max-height: 200px; border-radius: 40px; box-shadow: 0 10px 40px rgba(28,26,23,0.1);" /></div>`
+    ? `<div style="text-align:center; margin-bottom: 4rem;"><img src="${data.image}" alt="${data.title} Logo" style="${imgStyle}" /></div>`
     : `<div class="overlay-img" style="display:flex; align-items:center; justify-content:center; font-family: var(--font-ui); letter-spacing: 2px;">[ ${data.title} UI SCREENSHOT ]</div>`;
 
   const noteText = id === 'compress' 

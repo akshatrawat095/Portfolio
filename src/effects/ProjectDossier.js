@@ -103,6 +103,32 @@ export class ProjectDossier {
       }
     };
 
+    // Pre-build both preview cards and pre-decode images once so hover renders with zero latency
+    this.floatingCard.innerHTML = Object.entries(previewData).map(([key, data]) => `
+      <div class="preview-card-inner" data-preview-id="${key}" style="display: none; border-top: 3px solid ${data.color}">
+        <div class="preview-card-header">
+          <span class="preview-serial">${data.folio}</span>
+          <span class="preview-badge" style="color:${data.color}">● ${data.tag}</span>
+        </div>
+        <div class="preview-img-frame">
+          <img src="${data.image}" alt="${data.title} preview" class="preview-thumb" loading="eager" decoding="sync" />
+        </div>
+        <div class="preview-footer">
+          <span class="preview-title">${data.title}</span>
+          <span class="preview-hint">CLICK TO UNFOLD ▾</span>
+        </div>
+      </div>
+    `).join('');
+
+    const previewCards = {};
+    this.floatingCard.querySelectorAll('.preview-card-inner').forEach((cardEl) => {
+      previewCards[cardEl.dataset.previewId] = cardEl;
+      const img = cardEl.querySelector('img');
+      if (img && typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -153,21 +179,9 @@ export class ProjectDossier {
         this.playHaptic('tick');
         isVisible = true;
 
-        this.floatingCard.innerHTML = `
-          <div class="preview-card-inner" style="border-top: 3px solid ${data.color}">
-            <div class="preview-card-header">
-              <span class="preview-serial">${data.folio}</span>
-              <span class="preview-badge" style="color:${data.color}">● ${data.tag}</span>
-            </div>
-            <div class="preview-img-frame">
-              <img src="${data.image}" alt="${data.title} preview" class="preview-thumb" />
-            </div>
-            <div class="preview-footer">
-              <span class="preview-title">${data.title}</span>
-              <span class="preview-hint">CLICK TO UNFOLD ▾</span>
-            </div>
-          </div>
-        `;
+        Object.entries(previewCards).forEach(([key, cardEl]) => {
+          cardEl.style.display = key === id ? 'block' : 'none';
+        });
 
         targetX = e.clientX + 24;
         targetY = e.clientY - 90;
